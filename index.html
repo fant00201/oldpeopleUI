@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安心管家 - 老年人家庭照护终端</title>
+    <link href="https://fontsapi.zeoseven.com/2/main/result.css" onload="this.rel='stylesheet'" rel="preload" as="style" crossorigin>
+    <noscript><link rel="stylesheet" href="https://fontsapi.zeoseven.com/2/main/result.css"></noscript>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 顶部状态栏 -->
+    <div class="status-bar">
+        <div class="status-left">
+            <div class="app-brand">
+                <span class="brand-mark">家</span>
+                <div>
+                    <div class="brand-title">智能管家</div>
+                    <div class="brand-subtitle"></div>
+                </div>
+            </div>
+            <div class="status-info">
+                <div class="current-time" id="currentTime">00:00</div>
+                <div class="current-date" id="dateInfo">2024年1月1日 星期一</div>
+                <div class="current-lunar" id="lunarInfo">农历正月初一</div>
+            </div>
+            <div class="status-weather">
+                <span class="weather-icon">☀️</span>
+                <div class="weather-details">
+                    <div class="weather-text" id="weatherText">晴天</div>
+                    <div class="weather-temp" id="weatherTemp">25°C</div>
+                </div>
+            </div>
+        </div>
+        <div class="status-right">
+            <button class="emergency-btn" onclick="emergencyCall()">📞 紧急呼叫</button>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-container">
+        <!-- 首页 -->
+        <div class="page active" id="homePage">
+            <div class="home-panel active">
+                <!-- 欢迎卡片 -->
+                <div class="welcome-card">
+                    <div class="welcome-info">
+                        <h1>您好，欢迎回家</h1>
+                        <p class="greeting">今天也要好好休息，我们一直陪在您身边</p>
+                        <div class="care-highlight">
+                            <div class="care-highlight-title">今日关怀重点</div>
+                            <p id="careHighlightText">已为您安排服药提醒、晚间休息提醒，家中安全状态持续监测中。</p>
+                            <div class="care-mini-grid">
+                                <div class="care-mini-item">
+                                    <span class="mini-label">当前时段</span>
+                                    <strong id="carePeriod">上午关怀</strong>
+                                </div>
+                                <div class="care-mini-item">
+                                    <span class="mini-label">下一提醒</span>
+                                    <strong id="careNextTask">20:00 服药提醒</strong>
+                                </div>
+                                <div class="care-mini-item">
+                                    <span class="mini-label">今日状态</span>
+                                    <strong id="careStatus">一切正常</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="care-card">
+                        <div class="care-title">今日关怀</div>
+                        <ul class="care-list">
+                            <li class="medication">按时服药提醒：早 08:00 / 晚 20:00</li>
+                            <li>饭后散步：20 分钟</li>
+                            <li>睡眠建议：23:00 前入睡</li>
+                        </ul>
+                        <button class="care-btn" onclick="showToast('已记录今日关怀事项')">✅ 已了解</button>
+                    </div>
+                </div>
+                <div class="almanac-card" id="almanacCard">
+                    <div class="almanac-title">今日黄历</div>
+                    <div class="almanac-row">
+                        <span class="almanac-label">节气：</span>
+                        <span class="almanac-value" id="almanacTerm">加载中...</span>
+                    </div>
+                    <div class="almanac-row">
+                        <span class="almanac-label">宜：</span>
+                        <span class="almanac-value" id="almanacYi">加载中...</span>
+                    </div>
+                    <div class="almanac-row">
+                        <span class="almanac-label">忌：</span>
+                        <span class="almanac-value" id="almanacJi">加载中...</span>
+                    </div>
+                </div>
+                <div class="peace-panel">
+                    <div class="peace-item">
+                        <span class="peace-icon">✓</span>
+                        <div>
+                            <strong>家中状态正常</strong>
+                            <p>门锁、烟雾、燃气均安全</p>
+                        </div>
+                    </div>
+                    <div class="peace-item">
+                        <span class="peace-icon">☀</span>
+                        <div>
+                            <strong>下一件重要事项</strong>
+                            <p>晚上 20:00 服药提醒</p>
+                        </div>
+                    </div>
+                    <div class="peace-item peace-entry" role="button" tabindex="0" onclick="openFunctionModal()">
+                        <span class="peace-icon">☰</span>
+                        <div>
+                            <strong>功能入口</strong>
+                            <p>点击进入灯光、温度、窗帘和安全</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="home-swipe-hint">左右滑动可切换功能页面</div>
+        </div>
+
+        <!-- 灯光控制页面 -->
+        <div class="page" id="lightPage">
+            <div class="page-header">
+                <button class="back-btn" onclick="navigateTo('home')">⬅️ 返回</button>
+                <div>
+                    <h2>💡 灯光控制</h2>
+                </div>
+            </div>
+            <div class="control-container">
+                <div class="control-grid">
+                    <button class="control-btn active" data-device="客厅灯" onclick="toggleDevice(this)">
+                        <span class="device-icon">💡</span>
+                        <span class="device-name">客厅灯</span>
+                        <span class="device-status">已开启</span>
+                    </button>
+                    <button class="control-btn" data-device="卧室灯" onclick="toggleDevice(this)">
+                        <span class="device-icon">💡</span>
+                        <span class="device-name">卧室灯</span>
+                        <span class="device-status">已关闭</span>
+                    </button>
+                    <button class="control-btn" data-device="厨房灯" onclick="toggleDevice(this)">
+                        <span class="device-icon">💡</span>
+                        <span class="device-name">厨房灯</span>
+                        <span class="device-status">已关闭</span>
+                    </button>
+                    <button class="control-btn" data-device="卫生间灯" onclick="toggleDevice(this)">
+                        <span class="device-icon">💡</span>
+                        <span class="device-name">卫生间灯</span>
+                        <span class="device-status">已关闭</span>
+                    </button>
+                    <button class="control-btn" data-device="阳台灯" onclick="toggleDevice(this)">
+                        <span class="device-icon">💡</span>
+                        <span class="device-name">阳台灯</span>
+                        <span class="device-status">已关闭</span>
+                    </button>
+                    <button class="control-btn" data-device="走廊灯" onclick="toggleDevice(this)">
+                        <span class="device-icon">💡</span>
+                        <span class="device-name">走廊灯</span>
+                        <span class="device-status">已关闭</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 温度控制页面 -->
+        <div class="page" id="temperaturePage">
+            <div class="page-header">
+                <button class="back-btn" onclick="navigateTo('home')">⬅️ 返回</button>
+                <div>
+                    <h2>🌡️ 温度控制</h2>
+                </div>
+            </div>
+            <div class="control-container">
+                <div class="temp-control-card">
+                    <div class="temp-info">
+                        <div class="temp-label">当前室内温度</div>
+                        <div class="temp-display">
+                            <span class="temp-value" id="tempValue">26</span>
+                            <span class="temp-unit">°C</span>
+                        </div>
+                    </div>
+                    <div class="temp-controls">
+                        <button class="temp-adjust-btn temp-down" onclick="adjustTemperature(-1)">
+                            <span class="btn-icon">❄️</span>
+                            <span class="btn-text">降温</span>
+                        </button>
+                        <button class="temp-adjust-btn temp-up" onclick="adjustTemperature(1)">
+                            <span class="btn-icon">☀️</span>
+                            <span class="btn-text">升温</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 窗帘控制页面 -->
+        <div class="page" id="curtainPage">
+            <div class="page-header">
+                <button class="back-btn" onclick="navigateTo('home')">⬅️ 返回</button>
+                <div>
+                    <h2>🪟 窗帘控制</h2>
+                </div>
+            </div>
+            <div class="control-container">
+                <div class="scene-grid">
+                    <button class="scene-btn" onclick="controlCurtain('open')">
+                        <span class="scene-icon">📂</span>
+                        <span class="scene-name">打开窗帘</span>
+                    </button>
+                    <button class="scene-btn" onclick="controlCurtain('close')">
+                        <span class="scene-icon">📁</span>
+                        <span class="scene-name">关闭窗帘</span>
+                    </button>
+                    <button class="scene-btn" onclick="controlCurtain('half')">
+                        <span class="scene-icon">📄</span>
+                        <span class="scene-name">窗帘半开</span>
+                    </button>
+                    <button class="scene-btn" onclick="controlCurtain('stop')">
+                        <span class="scene-icon">⏸️</span>
+                        <span class="scene-name">停止运行</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 场景模式页面 -->
+        <div class="page" id="scenePage">
+            <div class="page-header">
+                <button class="back-btn" onclick="navigateTo('home')">⬅️ 返回</button>
+                <div>
+                    <h2>🎬 场景模式</h2>
+                </div>
+            </div>
+            <div class="control-container">
+                <div class="scene-grid">
+                    <button class="scene-btn" onclick="activateScene(this, '回家模式')">
+                        <span class="scene-icon">🏠</span>
+                        <span class="scene-name">回家模式</span>
+                    </button>
+                    <button class="scene-btn" onclick="activateScene(this, '离家模式')">
+                        <span class="scene-icon">🚪</span>
+                        <span class="scene-name">离家模式</span>
+                    </button>
+                    <button class="scene-btn" onclick="activateScene(this, '睡眠模式')">
+                        <span class="scene-icon">🌙</span>
+                        <span class="scene-name">睡眠模式</span>
+                    </button>
+                    <button class="scene-btn" onclick="activateScene(this, '观影模式')">
+                        <span class="scene-icon">🎬</span>
+                        <span class="scene-name">观影模式</span>
+                    </button>
+                    <button class="scene-btn" onclick="activateScene(this, '阅读模式')">
+                        <span class="scene-icon">📚</span>
+                        <span class="scene-name">阅读模式</span>
+                    </button>
+                    <button class="scene-btn" onclick="activateScene(this, '会客模式')">
+                        <span class="scene-icon">👥</span>
+                        <span class="scene-name">会客模式</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 安全监控页面 -->
+        <div class="page" id="securityPage">
+            <div class="page-header">
+                <button class="back-btn" onclick="navigateTo('home')">⬅️ 返回</button>
+                <div>
+                    <h2>🔒 安全监控</h2>
+                </div>
+            </div>
+            <div class="control-container">
+                <div class="security-list">
+                    <div class="security-item safe">
+                        <div class="security-icon">🚪</div>
+                        <div class="security-info">
+                            <div class="security-name">门锁状态</div>
+                            <div class="security-status">已上锁</div>
+                        </div>
+                        <div class="security-badge safe-badge">安全</div>
+                    </div>
+                    <div class="security-item safe">
+                        <div class="security-icon">📹</div>
+                        <div class="security-info">
+                            <div class="security-name">监控系统</div>
+                            <div class="security-status">运行中</div>
+                        </div>
+                        <div class="security-badge safe-badge">正常</div>
+                    </div>
+                    <div class="security-item safe">
+                        <div class="security-icon">🔥</div>
+                        <div class="security-info">
+                            <div class="security-name">烟雾报警</div>
+                            <div class="security-status">监测中</div>
+                        </div>
+                        <div class="security-badge safe-badge">正常</div>
+                    </div>
+                    <div class="security-item safe">
+                        <div class="security-icon">💧</div>
+                        <div class="security-info">
+                            <div class="security-name">燃气报警</div>
+                            <div class="security-status">监测中</div>
+                        </div>
+                        <div class="security-badge safe-badge">正常</div>
+                    </div>
+                    <div class="security-item safe">
+                        <div class="security-icon">🚨</div>
+                        <div class="security-info">
+                            <div class="security-name">红外报警</div>
+                            <div class="security-status">布防中</div>
+                        </div>
+                        <div class="security-badge safe-badge">布防</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 健康监测页面 -->
+        <div class="page" id="healthPage">
+            <div class="page-header">
+                <button class="back-btn" onclick="navigateTo('home')">⬅️ 返回</button>
+                <div>
+                    <h2>❤️ 健康监测</h2>
+                </div>
+            </div>
+            <div class="control-container">
+                <div class="health-grid">
+                    <div class="health-card">
+                        <div class="health-icon">❤️</div>
+                        <div class="health-value">72</div>
+                        <div class="health-label">心率 (次/分)</div>
+                        <div class="health-status normal">正常</div>
+                    </div>
+                    <div class="health-card">
+                        <div class="health-icon">🩺</div>
+                        <div class="health-value">120/80</div>
+                        <div class="health-label">血压 (mmHg)</div>
+                        <div class="health-status normal">正常</div>
+                    </div>
+                    <div class="health-card">
+                        <div class="health-icon">🌡️</div>
+                        <div class="health-value">36.5°C</div>
+                        <div class="health-label">体温</div>
+                        <div class="health-status normal">正常</div>
+                    </div>
+                    <div class="health-card">
+                        <div class="health-icon">💨</div>
+                        <div class="health-value">98%</div>
+                        <div class="health-label">血氧饱和度</div>
+                        <div class="health-status normal">正常</div>
+                    </div>
+                    <div class="health-card">
+                        <div class="health-icon">🚶</div>
+                        <div class="health-value">3,256</div>
+                        <div class="health-label">今日步数</div>
+                        <div class="health-status normal">良好</div>
+                    </div>
+                    <div class="health-card">
+                        <div class="health-icon">😴</div>
+                        <div class="health-value">7.5小时</div>
+                        <div class="health-label">昨夜睡眠</div>
+                        <div class="health-status normal">充足</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 紧急呼叫确认 -->
+    <div class="emergency-modal" id="emergencyModal" aria-hidden="true">
+        <div class="emergency-dialog" role="dialog" aria-modal="true" aria-labelledby="emergencyTitle">
+            <div class="emergency-dialog-icon">📞</div>
+            <h2 id="emergencyTitle">是否联系紧急联系人？</h2>
+            <p id="emergencyHint">系统将联系紧急联系人，并提示当前可能需要帮助。请先确认，再联系。</p>
+            <div class="emergency-actions">
+                <button class="emergency-cancel" onclick="closeEmergencyModal()">暂不联系</button>
+                <button class="emergency-acknowledge" id="emergencyAcknowledgeBtn" onclick="acknowledgeEmergencyCall()">我确认需要帮助</button>
+                <button class="emergency-confirm" id="emergencyConfirmBtn" onclick="confirmEmergencyCall()" disabled>立即联系</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 功能入口二级界面 -->
+    <div class="function-modal" id="functionModal" aria-hidden="true">
+        <div class="function-dialog" role="dialog" aria-modal="true" aria-labelledby="functionTitle">
+            <div class="function-dialog-header">
+                <h2 id="functionTitle" class="sr-only">功能入口</h2>
+                <button class="function-close" onclick="closeFunctionModal()" aria-label="关闭">✕</button>
+            </div>
+            <div class="function-grid modal-grid" id="functionMenuView">
+                <div class="function-card" role="button" tabindex="0" onclick="openFunctionSubview('light')">
+                    <div class="card-icon">💡</div>
+                    <div class="card-title">灯光控制</div>
+                    <div class="card-desc">打开或关闭家中灯光</div>
+                    <div class="card-arrow">进入</div>
+                </div>
+                <div class="function-card" role="button" tabindex="0" onclick="openFunctionSubview('temperature')">
+                    <div class="card-icon">🌡️</div>
+                    <div class="card-title">温度控制</div>
+                    <div class="card-desc">调高或调低空调温度</div>
+                    <div class="card-arrow">进入</div>
+                </div>
+                <div class="function-card" role="button" tabindex="0" onclick="openFunctionSubview('curtain')">
+                    <div class="card-icon">🪟</div>
+                    <div class="card-title">窗帘控制</div>
+                    <div class="card-desc">打开、关闭或半开窗帘</div>
+                    <div class="card-arrow">进入</div>
+                </div>
+                <div class="function-card" role="button" tabindex="0" onclick="openFunctionSubview('security')">
+                    <div class="card-icon">🔒</div>
+                    <div class="card-title">安全监控</div>
+                    <div class="card-desc">查看门锁、烟雾、燃气状态</div>
+                    <div class="card-arrow">进入</div>
+                </div>
+            </div>
+
+            <div class="function-subview" id="functionSubView" aria-hidden="true">
+                <div class="function-subview-header">
+                    <button class="back-btn" onclick="backToFunctionMenu()">⬅ 返回功能入口</button>
+                    <h3 id="functionSubTitle">功能</h3>
+                </div>
+
+                <div class="function-sub-content" id="lightSubView">
+                    <div class="control-grid">
+                        <button class="control-btn active" data-device="客厅灯" onclick="toggleDevice(this)">
+                            <span class="device-icon">💡</span>
+                            <span class="device-name">客厅灯</span>
+                            <span class="device-status">已开启</span>
+                        </button>
+                        <button class="control-btn" data-device="卧室灯" onclick="toggleDevice(this)">
+                            <span class="device-icon">💡</span>
+                            <span class="device-name">卧室灯</span>
+                            <span class="device-status">已关闭</span>
+                        </button>
+                        <button class="control-btn" data-device="厨房灯" onclick="toggleDevice(this)">
+                            <span class="device-icon">💡</span>
+                            <span class="device-name">厨房灯</span>
+                            <span class="device-status">已关闭</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="function-sub-content" id="temperatureSubView">
+                    <div class="temp-control-card">
+                        <div class="temp-info">
+                            <div class="temp-label">当前室内温度</div>
+                            <div class="temp-display">
+                                <span class="temp-value" id="tempValueModal">26</span>
+                                <span class="temp-unit">°C</span>
+                            </div>
+                        </div>
+                        <div class="temp-controls">
+                            <button class="temp-adjust-btn temp-down" onclick="adjustTemperatureModal(-1)">
+                                <span class="btn-icon">❄️</span>
+                                <span class="btn-text">降温</span>
+                            </button>
+                            <button class="temp-adjust-btn temp-up" onclick="adjustTemperatureModal(1)">
+                                <span class="btn-icon">☀️</span>
+                                <span class="btn-text">升温</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="function-sub-content" id="curtainSubView">
+                    <div class="scene-grid">
+                        <button class="scene-btn" onclick="controlCurtain('open')"><span class="scene-name">打开窗帘</span></button>
+                        <button class="scene-btn" onclick="controlCurtain('close')"><span class="scene-name">关闭窗帘</span></button>
+                        <button class="scene-btn" onclick="controlCurtain('half')"><span class="scene-name">窗帘半开</span></button>
+                        <button class="scene-btn" onclick="controlCurtain('stop')"><span class="scene-name">停止运行</span></button>
+                    </div>
+                </div>
+
+                <div class="function-sub-content" id="securitySubView">
+                    <div class="security-list">
+                        <div class="security-item safe">
+                            <div class="security-icon">🚪</div><div class="security-info"><div class="security-name">门锁状态</div><div class="security-status">已上锁</div></div><div class="security-badge safe-badge">安全</div>
+                        </div>
+                        <div class="security-item safe">
+                            <div class="security-icon">🔥</div><div class="security-info"><div class="security-name">烟雾报警</div><div class="security-status">监测中</div></div><div class="security-badge safe-badge">正常</div>
+                        </div>
+                        <div class="security-item safe">
+                            <div class="security-icon">💧</div><div class="security-info"><div class="security-name">燃气报警</div><div class="security-status">监测中</div></div><div class="security-badge safe-badge">正常</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安心管家 - 毕业设计产品答辩</title>
+    <style>
+        :root {
+            --ink: #1c2a3a;
+            --soft-ink: #465a6d;
+            --accent: #1B5FAE;
+            --accent-2: #D97706;
+            --accent-3: #1F7A3A;
+            --danger: #B91C1C;
+            --paper: #f6f1e7;
+            --card: #ffffff;
+            --shadow: 0 18px 40px rgba(16, 33, 54, 0.18);
+            --shadow-soft: 0 10px 26px rgba(16, 33, 54, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "Source Han Sans CN", "Heiti SC", "SimHei", sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(255, 232, 181, 0.55), transparent 28rem),
+                linear-gradient(135deg, #f6f1e7 0%, #eef6ff 100%);
+            color: var(--ink);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .deck {
+            position: relative;
+            height: 100vh;
+            padding: 36px 40px;
+        }
+
+        .frame {
+            position: absolute;
+            inset: 36px 40px;
+            border-radius: 32px;
+            background: rgba(255, 255, 255, 0.94);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(27, 95, 174, 0.12);
+            overflow: hidden;
+        }
+
+        .frame::before,
+        .frame::after {
+            content: none;
+        }
+
+        .slides {
+            position: relative;
+            height: 100%;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            padding: 56px 68px;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 40px;
+            opacity: 0;
+            transform: translateY(24px);
+            pointer-events: none;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .slide-title {
+            font-size: 42px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+            color: var(--ink);
+        }
+
+        .slide-title strong {
+            color: var(--accent);
+        }
+
+        .slide-subtitle {
+            font-size: 22px;
+            color: var(--soft-ink);
+            margin-bottom: 26px;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(31, 111, 235, 0.12);
+            color: var(--accent);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 18px;
+        }
+
+        .hero {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hero h1 {
+            font-size: 60px;
+            line-height: 1.1;
+            margin-bottom: 18px;
+        }
+
+        .hero p {
+            font-size: 24px;
+            line-height: 1.6;
+            color: var(--soft-ink);
+        }
+
+        .hero .pill-row {
+            margin-top: 26px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .pill {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: var(--shadow-soft);
+            color: var(--ink);
+        }
+
+        .visual {
+            background: linear-gradient(135deg, #ffffff 0%, #f5f9ff 100%);
+            border-radius: 28px;
+            padding: 28px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            justify-content: center;
+        }
+
+        .visual .panel {
+            border-radius: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(31, 111, 235, 0.12), rgba(33, 179, 123, 0.12));
+        }
+
+        .visual .panel h3 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .visual .panel p {
+            font-size: 18px;
+            color: var(--soft-ink);
+            line-height: 1.6;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 22px;
+            padding: 20px 22px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .card h3 {
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .card ul {
+            list-style: none;
+            display: grid;
+            gap: 10px;
+            font-size: 18px;
+            color: var(--soft-ink);
+        }
+
+        .card ul li::before {
+            content: "●";
+            color: var(--accent);
+            margin-right: 10px;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, rgba(255, 138, 61, 0.18), rgba(31, 111, 235, 0.12));
+            border-radius: 18px;
+            padding: 16px;
+            font-weight: 700;
+            color: var(--ink);
+            font-size: 18px;
+        }
+
+        .strategy-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .strategy-item {
+            display: grid;
+            grid-template-columns: 72px 1fr;
+            gap: 16px;
+            align-items: center;
+            background: var(--card);
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .strategy-num {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            color: #ffffff;
+            background: var(--accent);
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        .strategy-item h3 {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
+        .strategy-item p {
+            font-size: 17px;
+            color: var(--soft-ink);
+            line-height: 1.55;
+        }
+
+        .metric-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .metric {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow-soft);
+            text-align: center;
+        }
+
+        .metric strong {
+            display: block;
+            color: var(--accent);
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+        .metric span {
+            color: var(--soft-ink);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .prototype-shot {
+            display: grid;
+            gap: 14px;
+        }
+
+        .proto-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--accent);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 14px 16px;
+            font-weight: 900;
+        }
+
+        .proto-card {
+            background: #ffffff;
+            border: 2px solid rgba(27, 95, 174, 0.14);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .proto-card h3 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .proto-card p {
+            color: var(--soft-ink);
+            font-size: 18px;
+        }
+
+        .proto-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .proto-btn {
+            background: #eef6ff;
+            border-radius: 16px;
+            padding: 18px;
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--ink);
+            text-align: center;
+        }
+
+        .criteria {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .criteria div {
+            background: var(--card);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .criteria strong {
+            display: block;
+            font-size: 22px;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+
+        .criteria span {
+            color: var(--soft-ink);
+            font-size: 17px;
+            line-height: 1.5;
+        }
+
+        .timeline {
+            display: grid;
+            gap: 16px;
+        }
+
+        .timeline-item {
+            background: var(--card);
+            border-radius: 18px;
+            padding: 16px 18px;
+            box-shadow: var(--shadow-soft);
+            border-left: 6px solid var(--accent);
+        }
+
+        .timeline-item strong {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .timeline-item span {
+            color: var(--soft-ink);
+            font-size: 16px;
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 28px;
+            left: 68px;
+            right: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 16px;
+            color: var(--soft-ink);
+        }
+
+        .progress {
+            display: flex;
+            gap: 10px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(31, 111, 235, 0.2);
+            cursor: pointer;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .dot.active {
+            background: var(--accent);
+            transform: scale(1.2);
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav button {
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            background: var(--card);
+            box-shadow: var(--shadow-soft);
+            cursor: pointer;
+        }
+
+        .nav button:hover {
+            background: rgba(31, 111, 235, 0.12);
+        }
+
+        @media (max-width: 980px) {
+            .slide {
+                grid-template-columns: 1fr;
+                padding: 40px 36px;
+            }
+
+            .hero h1 {
+                font-size: 46px;
+            }
+
+            .slide-title {
+                font-size: 34px;
+            }
+
+            .footer {
+                left: 36px;
+                right: 36px;
+            }
+        }
+
+        @media (max-width: 720px) {
+            body {
+                overflow: auto;
+            }
+
+            .frame {
+                position: relative;
+                inset: 0;
+                height: auto;
+                margin: 0;
+                border-radius: 0;
+            }
+
+            .slide {
+                position: relative;
+                opacity: 1;
+                transform: none;
+                pointer-events: auto;
+                margin-bottom: 24px;
+            }
+
+            .footer {
+                position: relative;
+                bottom: auto;
+                margin-top: 12px;
+                padding-bottom: 20px;
+            }
+
+            .nav {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="deck">
+        <div class="frame">
+            <div class="slides">
+                <section class="slide active" data-index="0">
+                    <div class="hero">
+                        <div class="tag">毕业设计 | 产品方案展示</div>
+                        <h1>安心管家<br>面向老年人的家庭照护终端</h1>
+                        <p>以“看得清、点得准、少迷路”为原则，把智能家居控制转化为日常照护体验。</p>
+                        <div class="pill-row">
+                            <div class="pill">目标用户：老年人</div>
+                            <div class="pill">形态：平板一体终端</div>
+                            <div class="pill">核心：陪伴 + 安全 + 控制</div>
+                        </div>
+                    </div>
+                    <div class="visual">
+                        <div class="panel">
+                            <h3>一句话定位</h3>
+                            <p>一个放在家里的“适老照护控制台”。</p>
+                        </div>
+                        <div class="panel">
+                            <h3>核心关键词</h3>
+                            <p>安心、陪伴、易用、场景化、可持续运营。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="slide" data-index="1">
+                    <div>
+                        <div class="tag">用户洞察</div>
+                        <div class="slide-title">目标用户与痛点</div>
+                        <div class="slide-subtitle">老年人日常生活需要“陪伴 + 简化操作”。</div>
+                        <div class="grid">
+                            <div class="card">
+                                <h3>情感需求</h3>
+                                <ul>
+                                    <li>日常被看见、被提醒</li>
+                                    <li>与紧急联系人保持必要联系</li>
+                                    <li>获得温暖、轻松的互动</li>
+                                </ul>
+                            </div>
+                            <div class="card">
+                                <h3>使用门槛</h3>
+                                <ul>
+                                    <li>操作步骤多、记不住</li>
+                                    <li>字体小、界面复杂</li>
+                                    <li>缺少明确反馈</li>
+                                </ul>
+                            </div>
+                            <div class="card">
+                                <h3>安全焦虑</h3>
+                                <ul>
+                                    <li>紧急求助通道不清晰</li>
+                                    <li>环境状态不透明</li>
+                                    <li>独居时缺少安全感</li>
+                                </ul>
+                            </div>
+                            <div class="card">
+                                <h3>生活管理</h3>
+                                <ul>
+                                    <li>服药、饮水、休息提醒</li>
+                                    <li>温度、灯光、窗帘控制</li>
+                                    <li>健康数据可视化</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="visual">
+                        <div class="panel">
+                            <h3>设计原则</h3>
+                            <p>大字号、少层级、强对比、清晰提示。</p>
+                        </div>
+                        <div class="panel">
+                            <h3>交互方式</h3>
+                            <p>触控 + 状态提示 + 一键操作。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="slide" data-index="2">
+                    <div>
+                        <div class="tag">产品定位</div>
+                        <div class="slide-title">适老陪伴 + 场景控制</div>
+                        <div class="slide-subtitle">以陪伴为核心，把“控制”变成日常照护的一部分。</div>
+                        <div class="card">
+                            <h3>定位描述</h3>
+                            <p style="font-size: 20px; color: var(--soft-ink); line-height: 1.7;">
+                                安心管家是面向老年人的家庭中枢终端，将陪伴、提醒、生活控制整合在一个大屏界面中，
+                                用可理解的场景语言代替复杂的设备操作。
+                            </p>
+                        </div>
+                        <div class="highlight" style="margin-top: 18px;">
+                            目标是让老人“安心生活、轻松操作、有人陪伴”，并在需要时可快速联系紧急联系人。
+                        </div>
+                    </div>
+                    <div class="visual">
+                        <div class="panel">
+                            <h3>产品形态</h3>
+                            <p>平板式一体终端，固定在客厅或床头。</p>
+                        </div>
+                        <div class="panel">
+                            <h3>核心价值</h3>
+                            <p>以情感陪伴驱动高频使用，形成家庭入口。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="slide" data-index="3">
+                    <div>
+                        <div class="tag">核心功能</div>
+                        <div class="slide-title">陪伴驱动的控制终端</div>
+                        <div class="slide-subtitle">基于你的实现：文字提示 + 场景化控制。</div>
+                        <div class="grid">
+                            <div class="card">
+                                <h3>陪伴功能</h3>
+                                <ul>
+                                    <li>文字提示与状态反馈</li>
+                                    <li>日程与关怀提醒</li>
+                                    <li>情感化文案陪伴</li>
+                                </ul>
+                            </div>
+                            <div class="card">
+                                <h3>生活控制</h3>
+                                <ul>
+                                    <li>灯光、温度、窗帘</li>
+                                    <li>场景模式一键切换</li>
+                                    <li>紧急呼叫与安全状态</li>
+                                </ul>
+                            </div>
+                            <div class="card">
+                                <h3>健康可视化</h3>
+                                <ul>
+                                    <li>心率、血压、睡眠</li>
+                                    <li>步数等日常指标</li>
+                                    <li>异常提醒预留</li>
+                                </ul>
+                            </div>
+                            <div class="card">
+                                <h3>交互保障</h3>
+                                <ul>
+                                    <li>大字号文字提示</li>
+                                    <li>大按钮高对比</li>
+                                    <li>快捷键/触控反馈</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="visual">
+                        <div class="panel">
+                            <h3>高频入口</h3>
+                            <p>“欢迎回家 + 今日关怀”强化日常进入。</p>
+                        </div>
+                        <div class="panel">
+                            <h3>一键式操作</h3>
+                            <p>场景按钮比设备列表更易理解。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="slide" data-index="4">
+                    <div>
+                        <div class="tag">设计策略</div>
+                        <div class="slide-title">从“能操作”到<strong>愿意每天用</strong></div>
+                        <div class="slide-subtitle">产品设计重点放在认知负担、反馈确定性和安全可达性。</div>
+                        <div class="strategy-list">
+                            <div class="strategy-item">
+                                <div class="strategy-num">01</div>
+                                <div>
+                                    <h3>首页优先呈现结果</h3>
+                                    <p>老人先看到“家中正常、室内舒适、下一件事项”，再选择是否操作设备。</p>
+                                </div>
+                            </div>
+                            <div class="strategy-item">
+                                <div class="strategy-num">02</div>
+                                <div>
+                                    <h3>高频功能大按钮化</h3>
+                                    <p>将灯光、温度、窗帘、场景、安全、健康作为六个固定入口，减少寻找成本。</p>
+                                </div>
+                            </div>
+                            <div class="strategy-item">
+                                <div class="strategy-num">03</div>
+                                <div>
+                                    <h3>紧急帮助始终可达</h3>
+                                    <p>顶部红色按钮固定显示，并使用二次确认降低误触风险。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="visual">
+                        <div class="metric-row">
+                            <div class="metric">
+                                <strong>1 层</strong>
+                                <span>首页直达核心功能</span>
+                            </div>
+                            <div class="metric">
+                                <strong>6 个</strong>
+                                <span>固定高频入口</span>
+                            </div>
+                            <div class="metric">
+                                <strong>大字版</strong>
+                                <span>面向老人阅读场景</span>
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h3>设计判断</h3>
+                            <p>适老产品不是把功能做少，而是把重要功能放到老人不用思考的位置。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="slide" data-index="5">
+                    <div>
+                        <div class="tag">差异化与场景</div>
+                        <div class="slide-title">独特卖点 + 应用场景</div>
+                        <div class="slide-subtitle">把陪伴作为产品的“第一功能”。</div>
+                        <div class="grid">
+                            <div class="card">
+                                <h3>差异化</h3>
+                                <ul>
+                                    <li>陪伴式交互而非冷冰冰控制</li>
+                                    <li>场景语言降低学习成本</li>
+                                    <li>紧急提示增强安全感</li>
+                                </ul>
+                            </div>
+                            <div class="card">
+                                <h3>应用场景</h3>
+                                <ul>
+                                    <li>客厅：全屋控制入口</li>
+                                    <li>卧室：睡眠与健康管理</li>
+                                    <li>厨房：提醒与安全监测</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="highlight" style="margin-top: 18px;">
+                            重点强调“陪伴 → 习惯 → 高频使用 → 家庭入口”的产品路径。
+                        </div>
+                    </div>
+                    <div class="visual">
+                        <div class="panel">
+                            <h3>场景表达方式</h3>
+                            <p>用“回家模式、睡眠模式、观影模式”等语言对齐生活习惯。</p>
+                        </div>
+                        <div class="panel">
+                            <h3>安心感强化</h3>
+                            <p>紧急呼叫与异常提醒，优先保障老人可快速求助。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="slide" data-index="6">
+                    <div>
+                        <div class="tag">落地路径</div>
+                        <div class="slide-title">平板一体化落地计划</div>
+                        <div class="slide-subtitle">毕业设计落地视角：从原型到真实家庭试点。</div>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <strong>阶段 1｜现有原型优化</strong>
+                                <span>强化陪伴提示、调整高频场景入口、完善提示反馈。</span>
+                            </div>
+                            <div class="timeline-item">
+                                <strong>阶段 2｜硬件合作验证</strong>
+                                <span>接触平板厂家，确定屏幕尺寸与安装方式。</span>
+                            </div>
+                            <div class="timeline-item">
+                                <strong>阶段 3｜家庭场景试点</strong>
+                                <span>邀请老年用户试用，收集触控与交互反馈。</span>
+                            </div>
+                            <div class="timeline-item">
+                                <strong>阶段 4｜系统对接拓展</strong>
+                                <span>接入更多家居设备与健康数据来源。</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="visual">
+                        <div class="panel">
+                            <h3>答辩收束</h3>
+                            <p>产品方向明确：陪伴驱动的家庭中枢。</p>
+                        </div>
+                        <div class="panel">
+                            <h3>下一步诉求</h3>
+                            <p>需要硬件伙伴与真实家庭场景支持。</p>
+                        </div>
+                    </div>
+                </section>
+                <section class="slide" data-index="7">
+                    <div>
+                        <div class="tag">竞品对比</div>
+                        <div class="slide-title">差异化价值一览</div>
+                        <div class="slide-subtitle">以“陪伴体验”为核心做对比。</div>
+                        <div class="grid">
+                            <div class="card">
+                                <h3>主流智能家居 App</h3>
+                                <ul>
+                                    <li>偏设备控制，学习成本高</li>
+                                    <li>以功能为中心，缺少情感陪伴</li>
+                                    <li>老人操作门槛较高</li>
+                                </ul>
+                            </div>
+                            <div class="card">
+                                <h3>智能音箱/助手</h3>
+                                <ul>
+                                    <li>交互简单，但视觉反馈弱</li>
+                                    <li>难以展示健康与安全状态</li>
+                                    <li>缺少完整场景化页面</li>
+                                </ul>
+                            </div>
+                            <div class="card">
+                                <h3>智能手表/手环</h3>
+                                <ul>
+                                    <li>健康数据强，但场景控制弱</li>
+                                    <li>屏幕小，交互受限</li>
+                                    <li>难覆盖家庭场景</li>
+                                </ul>
+                            </div>
+                            <div class="card">
+                                <h3>安心管家（本项目）</h3>
+                                <ul>
+                                    <li>陪伴+提醒+控制一体</li>
+                                    <li>大屏可视化，易理解</li>
+                                    <li>场景化语言降低学习成本</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="highlight" style="margin-top: 18px;">
+                            差异化关键词：陪伴驱动、高频入口、大屏可视化、场景化交互。
+                        </div>
+                    </div>
+                    <div class="visual">
+                        <div class="panel">
+                            <h3>对比逻辑</h3>
+                            <p>从“能用”到“愿意用”，靠陪伴与情感联结提升使用频率。</p>
+                        </div>
+                        <div class="panel">
+                            <h3>老师易理解版</h3>
+                            <p>我们不是做功能堆砌，而是做“老人愿意每天打开”的入口。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="slide" data-index="8">
+                    <div>
+                        <div class="tag">原型呈现</div>
+                        <div class="slide-title">核心界面已经完成可交互原型</div>
+                        <div class="slide-subtitle">当前原型覆盖首页、生活控制、安全监控、健康监测与紧急呼叫。</div>
+                        <div class="criteria">
+                            <div>
+                                <strong>可读性</strong>
+                                <span>大字号、高对比、重点信息卡片化，适配老人远距离查看。</span>
+                            </div>
+                            <div>
+                                <strong>可操作性</strong>
+                                <span>减少层级，核心功能首页直达，按钮尺寸更适合触控。</span>
+                            </div>
+                            <div>
+                                <strong>安全感</strong>
+                                <span>紧急呼叫、家中状态、健康指标集中呈现。</span>
+                            </div>
+                            <div>
+                                <strong>答辩价值</strong>
+                                <span>能同时展示用户洞察、交互策略、界面原型和落地路径。</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="visual prototype-shot">
+                        <div class="proto-top">
+                            <span>安心管家</span>
+                            <span>📞 紧急呼叫</span>
+                        </div>
+                        <div class="proto-card">
+                            <h3>您好，欢迎回家</h3>
+                            <p>当前模式：居家照护 | 提醒状态：已开启</p>
+                        </div>
+                        <div class="proto-card">
+                            <h3>下一件重要事项</h3>
+                            <p>晚上 20:00 服药提醒</p>
+                        </div>
+                        <div class="proto-grid">
+                            <div class="proto-btn">灯光控制</div>
+                            <div class="proto-btn">温度控制</div>
+                            <div class="proto-btn">安全监控</div>
+                            <div class="proto-btn">健康监测</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="footer" id="deckFooter"></div>
+        </div>
+    </div>
+
+    <script>
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const footer = document.getElementById('deckFooter');
+        let currentIndex = 0;
+
+        footer.innerHTML = `
+            <div>安心管家 | 毕业设计产品方案</div>
+            <div class="progress">
+                ${slides.map((_, index) => `<span class="dot ${index === 0 ? 'active' : ''}" data-index="${index}"></span>`).join('')}
+            </div>
+            <div class="nav">
+                <button type="button" onclick="prev()">上一页</button>
+                <button type="button" onclick="next()">下一页</button>
+            </div>
+        `;
+
+        const dots = Array.from(document.querySelectorAll('.dot'));
+
+        function goTo(index) {
+            slides[currentIndex].classList.remove('active');
+            dots[currentIndex].classList.remove('active');
+            currentIndex = (index + slides.length) % slides.length;
+            slides[currentIndex].classList.add('active');
+            dots[currentIndex].classList.add('active');
+        }
+
+        function next() {
+            goTo(currentIndex + 1);
+        }
+
+        function prev() {
+            goTo(currentIndex - 1);
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+                next();
+            }
+            if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+                prev();
+            }
+        });
+
+        dots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                goTo(Number(dot.dataset.index));
+            });
+        });
+    </script>
+</body>
+</html>
